@@ -1,49 +1,103 @@
-
-
 const prisma = require('../data/prisma.js');
 
-const cadastrar = async (req, res) =>{
-    const data = req.body;
+const cadastrar = async (req, res) => {
+    try {
+        const { nome, email } = req.body;
 
-    const item = await prisma.usuario.create({
-        data
-    });
+   
+        if (!nome || !email) {
+            return res.status(400).json({
+                erro: 'Nome e email são obrigatórios'
+            });
+        }
 
-    res.status(201).json(item).end();
+        const item = await prisma.usuario.create({
+            data: {
+                nome,
+                email
+            }
+        });
+
+        res.status(201).json(item);
+
+    } catch (error) {
+        console.error(error);
+
+        res.status(500).json({
+            erro: 'Erro ao cadastrar usuário'
+        });
+    }
 };
 
 const listar = async (req, res) => {
-    const itens = await prisma.usuario.findMany();
+    try {
+        const itens = await prisma.usuario.findMany();
 
-    res.status(200).json(itens).end();
+        res.status(200).json(itens);
+
+    } catch (error) {
+        console.error(error);
+
+        res.status(500).json({
+            erro: 'Erro ao listar usuários'
+        });
+    }
 };
 
 const atualizar = async (req, res) => {
-    const { id } = req.params;
-    const data = req.body;
+    try {
+        const { id } = req.params;
+        const { nome, email } = req.body;
 
-    const item = await prisma.usuario.update({
-        where: {
-            id: Number(id)
-        },
-        data
-    });
+       
+        if (!nome || !email) {
+            return res.status(400).json({
+                erro: 'Nome e email são obrigatórios'
+            });
+        }
 
-    res.status(200).json(item).end();
+        const item = await prisma.usuario.update({
+            where: {
+                id: Number(id)
+            },
+            data: {
+                nome,
+                email
+            }
+        });
+
+        res.status(200).json(item);
+
+    } catch (error) {
+        console.error(error);
+
+        res.status(500).json({
+            erro: 'Erro ao atualizar usuário'
+        });
+    }
 };
 
 const deletar = async (req, res) => {
-    const { id } = req.params;
+    try {
+        const { id } = req.params;
 
-    await prisma.usuario.delete({
-        where: {
-            id: Number(id)
-        }
-    });
+        await prisma.usuario.delete({
+            where: {
+                id: Number(id)
+            }
+        });
 
-    res.status(200).json({
-        mensagem: 'Usuário deletado'
-    }).end();
+        res.status(200).json({
+            mensagem: 'Usuário deletado'
+        });
+
+    } catch (error) {
+        console.error(error);
+
+        res.status(500).json({
+            erro: 'Erro ao deletar usuário'
+        });
+    }
 };
 
 module.exports = {
@@ -51,4 +105,4 @@ module.exports = {
     listar,
     atualizar,
     deletar
-}
+};
